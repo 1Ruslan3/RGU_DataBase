@@ -86,5 +86,25 @@ before delete on boarding_passes
 for each row
 execute function E();
 
+--6
+
+create or replace function F()
+returns trigger
+language plpgsql as $$
+begin
+	update bookings b
+	set total_amount= total_amount + (new.price - old.price)
+	from tickets t
+	where t.ticket_no = new.ticket_no and b.book_ref = t.book_ref;
+return null;
+end; $$;
+
+create trigger Trigger6
+after update of price on segments
+for each row
+execute function F();
+
+
+
 
 
